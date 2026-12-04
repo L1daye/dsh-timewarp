@@ -4,7 +4,7 @@
 
 每小时自动存一份完整状态。进程崩了、文件改坏了、更新把配置弄乱了——选一个时间点，回到过去。
 
-> **v0.1.0 Beta**：功能可用，接口与界面仍可能调整。遇到问题请开 issue。
+> **v0.1.1 Beta**：功能可用，接口与界面仍可能调整。遇到问题请开 issue。
 
 npm：[`dsh-timewarp@beta`](https://www.npmjs.com/package/dsh-timewarp) · 安装：`dsh plugin --profile desktop add dsh-timewarp@beta`
 
@@ -49,7 +49,7 @@ dsh plugin --profile desktop add dsh-timewarp@beta
 npm install dsh-timewarp@beta
 ```
 
-> 当前是 **v0.1.0 Beta**，属于预发布版本，必须带 `@beta` 标签（或写死 `dsh-timewarp@0.1.0-beta`）。不带标签时 pnpm 会去要 `latest`，目前也指向这个 Beta，但不保证以后。
+> 当前是 **v0.1.1 Beta**，属于预发布版本，必须带 `@beta` 标签（或写死 `dsh-timewarp@0.1.1-beta`）。不带标签时 pnpm 会去要 `latest`，目前也指向这个 Beta，但不保证以后。
 
 从源码链接（开发用）：
 
@@ -68,6 +68,14 @@ dsh plugin --profile desktop add link:<仓库路径>
 4. 想立刻拍一份随时点「立即快照」。
 
 ## 界面
+
+![快照页：全部快照、分类筛选、钉住与删除](docs/snapshots.png)
+
+*快照页：每份快照的文件数、体积、耗时都直接列出来，可按自动 / 退出 / 手动筛选，钉住的那份不会被自动清理。*
+
+![回溯页：选快照 → 预检 → 执行](docs/restore.png)
+
+*回溯页：三步走完。先选时间点，预检只读，确认后才写回文件。*
 
 | 页面 | 内容 |
 |---|---|
@@ -118,6 +126,14 @@ dsh plugin --profile desktop add link:<仓库路径>
 如果 DSH 起不来，用这个：原生 Windows 窗口，自带运行时，**目标机不需要 Node / .NET / 浏览器**。
 
 **它不需要安装**：整个目录解压即用，双击 `Timewarp-Rescue.exe` 就跑；不写注册表、不创建桌面快捷方式、不在系统里留任何东西。删掉目录就是卸载。
+
+**程序在哪：**
+
+| 场景 | 位置 |
+|---|---|
+| 从 GitHub Releases 下载 | 解压后 `Timewarp-Rescue.exe` 就在文件夹根目录，旁边的 `server/` 不要拆开 |
+| 源码仓库 / 自己构建 | `dist/Timewarp-Rescue/Timewarp-Rescue.exe`（由 `node scripts/build-rescue-appall.mjs` 生成） |
+| npm 安装的插件 | **不含救援程序**。`dsh plugin add` 只装插件本体，救援程序要单独从 Releases 下载 |
 
 1. 从 [Releases](https://github.com/L1daye/dsh-timewarp/releases) 下载 `Timewarp-Rescue` 目录。
 2. 双击 `Timewarp-Rescue.exe`。
