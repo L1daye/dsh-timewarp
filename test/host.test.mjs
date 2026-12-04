@@ -64,5 +64,8 @@ console.log('bad restore code=' + bad.code + ' err=' + (bad.json && bad.json.err
 const exitIntent = await call('POST', '/timewarp/exit-intent', { kind: 'probe' })
 console.log('exit probe code=' + exitIntent.code + ' will=' + (exitIntent.json && exitIntent.json.willSnapshot))
 
+const gc = await call('POST', '/timewarp/gc', {})
+console.log('gc code=' + gc.code + ' removed=' + (gc.json && gc.json.removed) + ' kept=' + (gc.json && gc.json.kept) + ' dropped=' + (gc.json && gc.json.dropped))
+
 await new Promise((r) => setTimeout(r, 200))
 console.log('LOGS: ' + logs.slice(0, 8).join(' | '))

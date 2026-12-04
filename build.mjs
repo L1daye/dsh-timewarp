@@ -1,6 +1,6 @@
 // 构建：把 React 之外的依赖全部打进 client.js，再套一层 __ModuleLoader__。
 import { build } from 'esbuild'
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises'
+import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 const out = await build({
@@ -37,8 +37,7 @@ const code =
 await mkdir('lib', { recursive: true })
 await writeFile('client.js', code)
 
-// m3e 组件库单独发：1.5 MB 不该塞进每次启动都要解析的 client.js
-await mkdir('vendor', { recursive: true })
-await copyFile('node_modules/@m3e/web/dist/all.min.js', 'vendor/m3e.js')
+// @m3e/web 已经整包打进 client.js（dsh-app:// 下不能动态 import 绝对路径，
+// 所以只能静态打包）。不再额外产出 vendor/m3e.js —— 那份副本没有任何代码引用。
 const kb = (Buffer.byteLength(code) / 1024).toFixed(0)
 console.log('client.js', kb + ' KB')

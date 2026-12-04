@@ -1,12 +1,13 @@
-// 独立 exe 回归：建快照 → 改文件 → 用 dist/Timewarp-Rescue.exe 起救援服务 → 调 /api/restore → 校验文件内容
+// 独立服务 exe 回归：建快照 → 改文件 → 用 dist/Timewarp-Rescue/server 里的 node.exe + sea-server.cjs 起救援服务 → 调 /api/restore → 校验文件内容
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
 const root = 'E:/test/_tw_exe'
-const exe = 'E:/test/dsh-timewarp/dist/Timewarp-Rescue.exe'
-if (!existsSync(exe)) { console.log('EXE MISSING · run node scripts/build-rescue-exe.mjs'); process.exit(1) }
+const exe = 'E:/test/dsh-timewarp/dist/Timewarp-Rescue/server/timewarp-rescue-server.exe'
+const script = 'E:/test/dsh-timewarp/dist/Timewarp-Rescue/server/sea-server.cjs'
+if (!existsSync(exe) || !existsSync(script)) { console.log('EXE MISSING · run node scripts/build-rescue-appall.mjs'); process.exit(1) }
 
 await rm(root, { recursive: true, force: true })
 const home = join(root, 'home')
@@ -22,7 +23,7 @@ const node = 'D:/DeepSeek Harness/resources/runtime/primary-runtime/dependencies
 execFileSync(node, ['E:/test/dsh-timewarp/lib/host/worker.js', '--home', home, '--kind', 'manual'], { encoding: 'utf8' })
 await writeFile(join(home, 'sessions/a.jsonl.zstd'), 'CHANGED')
 
-const child = spawn(exe, ['--store', store, '--port', '0', '--no-open'], { windowsHide: true })
+const child = spawn(exe, [script, '--store', store, '--port', '0', '--no-open'], { windowsHide: true })
 let out = ''
 child.stdout.on('data', (d) => { out += d.toString() })
 child.stderr.on('data', (d) => { out += d.toString() })

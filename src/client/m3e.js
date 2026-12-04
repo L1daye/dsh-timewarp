@@ -1,5 +1,4 @@
-// m3e 组件库按需加载：不进 client.js，第一次开面板时从宿主路由取。
-let promise = null
+// m3e 组件库已静态打包进 client.js；这里只保留重复 define 保护与错误上报。
 
 export function report(message, detail) {
   try {
@@ -24,22 +23,5 @@ function guardDefine() {
   try { Object.defineProperty(customElements, '__twGuarded', { value: true }) } catch (e) {}
 }
 
-export function ensureM3E() {
-  // 组件库已经静态打进 client.js 了（桌面端是 dsh-app:// 协议，按需 import 一个
-  // 绝对路径会被拦掉，所以只能走打包）。这里只保留去重保护与兼容返回。
-  return Promise.resolve()
-}
-
-function legacyEnsure() {
-  if (typeof customElements !== 'undefined' && customElements.get('m3e-theme')) return Promise.resolve()
-  guardDefine()
-  if (!promise) {
-    const url = '/timewarp/vendor/m3e.js'
-    promise = import(url).catch(function (e) {
-      promise = null
-      report('加载 m3e 组件库失败：' + String(e && e.message), String(e && e.stack))
-      throw e
-    })
-  }
-  return promise
-}
+// 兼容旧调用：组件随包加载，无需异步等待。
+export function ensureM3E() { return Promise.resolve() }

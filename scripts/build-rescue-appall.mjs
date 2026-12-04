@@ -1,5 +1,5 @@
 // 一键打救援程序（自包含目录版，目标机无需 .NET / Node / 浏览器）：
-//   1) 编面板  2) 打 Node SEA 服务  3) dotnet publish 目录版  4) 组装 dist/
+//   1) 编面板  2) 打内嵌服务（node.exe + 明文 sea-server.cjs）  3) dotnet publish 目录版  4) 组装 dist/
 import { execFileSync } from 'node:child_process'
 import { mkdir, rm, cp, copyFile } from 'node:fs/promises'
 import { join, dirname } from 'node:path'

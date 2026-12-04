@@ -130,6 +130,11 @@ export async function startRescueServer(opts) {
         json(res, 200, { ok: true, ...(await engine.deleteSnapshot(String(b.id))) })
         return
       }
+      if (path === '/timewarp/gc' && req.method === 'POST') {
+        const r = await engine.collectGarbage()
+        json(res, 200, { ok: true, ...r })
+        return
+      }
       if (path === '/timewarp/settings' && req.method === 'POST') {
         const b = await readBody(req)
         json(res, 200, { ok: true, settings: await engine.updateSettings(b.patch || {}) })

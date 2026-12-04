@@ -1,4 +1,4 @@
-// 单文件服务端（Node SEA）：只起 HTTP 服务，不开窗口。由原生外壳（.NET）拉起。
+// 内嵌服务入口：由便携 node.exe 执行明文 sea-server.cjs，只起 HTTP 服务，不开窗口。
 import page from './panel.html'
 import appjs from './app.bundle.js'
 import { isSea } from 'node:sea'

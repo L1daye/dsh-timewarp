@@ -1,5 +1,5 @@
 // 时间回溯 · 救援 · 原生窗口：WinForms + WebView2，内嵌 Chromium，不弹浏览器。
-// 自身是 .NET 单文件自解压程序；启动时先挑一个可写的解压目录，避免 %TEMP% 被锁死时起不来。
+// 发布方式是 .NET 自包含目录（PublishSingleFile=false，见 csproj），不是单文件/AOT。
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -11,8 +11,8 @@ namespace TimewarpRescue
 {
     internal static class Program
     {
-        // 在单文件自解压之前就要定好解压目录，所以放在 Main 最前面。
-        // 候选顺序：环境变量 > LOCALAPPDATA > 程序目录 > TEMP。都不可写就用系统默认。
+        // 历史兼容：早期单文件自解压需要提前固定解压目录；现在目录发布下这段不生效，
+        // 保留是为了旧包升级时不至于因为残留的 DOTNET_BUNDLE_EXTRACT_BASE_DIR 起不来。
         private static void EnsureExtractDir()
         {
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_BUNDLE_EXTRACT_BASE_DIR")))

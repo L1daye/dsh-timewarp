@@ -1336,7 +1336,14 @@ export default function App() {
       onSettings: onSettings, openSheet: openSheet,
       relocatePath: relocatePath, onRelocatePath: setRelocatePath, onRelocate: doRelocate, onBrowse: onBrowseStore,
       relocating: relocating,
-      recollect: function () { return snapNow('manual') },
+      recollect: async function () {
+        setToast({ msg: '正在回收…', n: Date.now() })
+        try {
+          const j = await call('gc', {})
+          await refresh().catch(function () {})
+          setToast({ msg: '已回收 ' + ((j && j.removed) || 0) + ' 个废弃对象', n: Date.now() })
+        } catch (e) { setToast({ msg: '回收失败：' + e.message, n: Date.now() }) }
+      },
     })
   }
 
