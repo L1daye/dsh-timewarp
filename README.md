@@ -87,6 +87,27 @@ dsh plugin --profile desktop add link:<仓库路径>
 
 **配色**在左下侧栏的色点上切换，**字号**在设置页拖动。两者都会记住，重启后仍然生效。
 
+## 独立救援程序（DSH 打不开时）
+
+如果 DSH 起不来，用这个：原生 Windows 窗口，自带运行时，**目标机不需要 Node / .NET / 浏览器**。
+
+**它不需要安装**：整个目录解压即用，双击 `Timewarp-Rescue.exe` 就跑；不写注册表、不创建桌面快捷方式、不在系统里留任何东西。删掉目录就是卸载。
+
+**程序在哪：**
+
+| 场景 | 位置 |
+|---|---|
+| 从 GitHub Releases 下载 | 解压后 `Timewarp-Rescue.exe` 就在文件夹根目录，旁边的 `server/` 不要拆开 |
+| 源码仓库 / 自己构建 | `dist/Timewarp-Rescue/Timewarp-Rescue.exe`（由 `node scripts/build-rescue-appall.mjs` 生成） |
+| npm 安装的插件 | **不含救援程序**。`dsh plugin add` 只装插件本体，救援程序要单独从 Releases 下载 |
+
+1. 从 [Releases](https://github.com/L1daye/dsh-timewarp/releases) 下载 `Timewarp-Rescue` 目录。
+2. 双击 `Timewarp-Rescue.exe`。
+3. 它读取 `%USERPROFILE%\.dsh\timewarp`（也可用 `--store <路径>` 指定）。
+4. 选快照 → 恢复。救援场景不拍「恢复前」快照。
+
+界面和 DSH 里那一页是同一份代码，配色、字号都一样。
+
 ## 回档是怎么工作的
 
 1. **选快照**：在「回溯」页挑一个时间点。
@@ -120,27 +141,6 @@ dsh plugin --profile desktop add link:<仓库路径>
 - **所有手动快照永久保留**，只有你自己删才会消失
 
 其余旧快照在下一轮 GC 时清掉。
-
-## 独立救援程序（DSH 打不开时）
-
-如果 DSH 起不来，用这个：原生 Windows 窗口，自带运行时，**目标机不需要 Node / .NET / 浏览器**。
-
-**它不需要安装**：整个目录解压即用，双击 `Timewarp-Rescue.exe` 就跑；不写注册表、不创建桌面快捷方式、不在系统里留任何东西。删掉目录就是卸载。
-
-**程序在哪：**
-
-| 场景 | 位置 |
-|---|---|
-| 从 GitHub Releases 下载 | 解压后 `Timewarp-Rescue.exe` 就在文件夹根目录，旁边的 `server/` 不要拆开 |
-| 源码仓库 / 自己构建 | `dist/Timewarp-Rescue/Timewarp-Rescue.exe`（由 `node scripts/build-rescue-appall.mjs` 生成） |
-| npm 安装的插件 | **不含救援程序**。`dsh plugin add` 只装插件本体，救援程序要单独从 Releases 下载 |
-
-1. 从 [Releases](https://github.com/L1daye/dsh-timewarp/releases) 下载 `Timewarp-Rescue` 目录。
-2. 双击 `Timewarp-Rescue.exe`。
-3. 它读取 `%USERPROFILE%\.dsh\timewarp`（也可用 `--store <路径>` 指定）。
-4. 选快照 → 恢复。救援场景不拍「恢复前」快照。
-
-界面和 DSH 里那一页是同一份代码，配色、字号都一样。
 
 ## 从 npm 安装之后
 
