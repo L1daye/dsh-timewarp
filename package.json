@@ -80,7 +80,7 @@
   "author": "L1daye",
   "repository": {
     "type": "git",
-    "url": "https://github.com/L1daye/dsh-timewarp.git"
+    "url": "git+https://github.com/L1daye/dsh-timewarp.git"
   },
   "homepage": "https://github.com/L1daye/dsh-timewarp#readme",
   "bugs": {
