@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="dsh-timewarp">
+  <!-- 插件列表用：自带底板与固定颜色。列表里是当图片加载的，currentColor 会变黑。 -->
+  <rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#2a2530"/>
+  <g transform="translate(12 12) scale(0.68) translate(-12 -12)">
+    <path d="M2.587 12.008A9.451 9.474 0 1 0 9.729 3.476" fill="none" stroke="#e9dff6" stroke-width="1.737" stroke-linecap="butt"/>
+    <path d="M7.835 3.188 9.752 2.165 11.782 0.962 11.895 5.444Z" fill="#e9dff6"/>
+    <rect x="8.098" y="6.902" width="7.632" height="1.729" rx="0.556" fill="#e9dff6"/>
+    <rect x="8.098" y="16.62" width="7.632" height="1.669" rx="0.556" fill="#e9dff6"/>
+    <path d="M9.786 8.549 14.236 17.316" stroke="#e9dff6" stroke-width="1.899" stroke-linecap="round"/>
+    <path d="M14.236 8.549 9.786 17.316" stroke="#e9dff6" stroke-width="1.899" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+# dsh-timewarp · 时间回溯
+# 宿主半边的配置入口：profile 的 cordis.patch.yml 里按 `- id: timewarp` 覆盖。
+- insert:
+    - id: timewarp
+      name: 'dsh-timewarp'
+      config:
+        enabled: true
+        intervalMinutes: 60
+        snapshotOnExit: true
+        includeWorkspaces: true
+        firstRunConfirmed: false

@@ -1,0 +1,98 @@
+{
+  "name": "dsh-timewarp",
+  "version": "0.1.0-beta",
+  "description": "DSH 回档：给 DeepSeek Harness 的全量快照与一键回档插件，内容寻址去重，附带独立救援程序",
+  "type": "module",
+  "license": "MIT",
+  "main": "lib/host/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/host/index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "vendor",
+    "cordis.patch.yml",
+    "icon.svg",
+    "icon.ico",
+    "README.md",
+    "LICENSE"
+  ],
+  "devDependencies": {
+    "@m3e/web": "2.13.8",
+    "electron": "^33.4.11",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0",
+    "playwright": "^1.49.0",
+    "postject": "1.0.0-alpha.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "resedit": "^3.1.1"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.1",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime"
+      ]
+    }
+  },
+  "build": {
+    "appId": "com.yg.dsh-timewarp-rescue",
+    "productName": "Timewarp-Rescue",
+    "directories": {
+      "output": "dist",
+      "app": "rescue-app"
+    },
+    "files": [
+      "**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "Timewarp-Rescue.exe",
+      "unpackDirName": false
+    },
+    "asar": true
+  },
+  "author": "L1daye",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/L1daye/dsh-timewarp.git"
+  },
+  "homepage": "https://github.com/L1daye/dsh-timewarp#readme",
+  "bugs": {
+    "url": "https://github.com/L1daye/dsh-timewarp/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "backup",
+    "snapshot",
+    "restore",
+    "timewarp",
+    "plugin"
+  ]
+}
