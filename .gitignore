@@ -9,19 +9,6 @@ host-net/obj/
 host-net/publish-folder/
 host-net/server/
 
-# experimental rust port (not shipped)
-rust/
-
-# dev-only preview harness and screenshots
-preview/
-
-# internal notes and cognition index
-AGENTS.md
-aoci.txt
-aoci.code.txt
-aoci.meta.txt
-.aoci/
-
 # logs and local shortcuts
 *.log
 debug.log
