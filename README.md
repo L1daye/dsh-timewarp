@@ -6,6 +6,8 @@
 
 > **v0.1.0 Beta**：功能可用，接口与界面仍可能调整。遇到问题请开 issue。
 
+npm：[`dsh-timewarp@beta`](https://www.npmjs.com/package/dsh-timewarp) · 安装：`dsh plugin --profile desktop add dsh-timewarp@beta`
+
 ![概览](docs/overview.png)
 
 ## 为什么不是普通备份
@@ -35,9 +37,19 @@
 
 **环境要求**：DSH ≥ 0.2.2-rc.1，Node ≥ 22。
 
+从 npm 安装（推荐）：
+
 ```bash
-dsh plugin --profile desktop add dsh-timewarp
+dsh plugin --profile desktop add dsh-timewarp@beta
 ```
+
+`dsh plugin` 会把参数原样转给 profile 目录里的 pnpm，所以也可以用 `npm` / `pnpm` 自己装：
+
+```bash
+npm install dsh-timewarp@beta
+```
+
+> 当前是 **v0.1.0 Beta**，属于预发布版本，必须带 `@beta` 标签（或写死 `dsh-timewarp@0.1.0-beta`）。不带标签时 pnpm 会去要 `latest`，目前也指向这个 Beta，但不保证以后。
 
 从源码链接（开发用）：
 
@@ -105,12 +117,25 @@ dsh plugin --profile desktop add link:<仓库路径>
 
 如果 DSH 起不来，用这个：原生 Windows 窗口，自带运行时，**目标机不需要 Node / .NET / 浏览器**。
 
+**它不需要安装**：整个目录解压即用，双击 `Timewarp-Rescue.exe` 就跑；不写注册表、不创建桌面快捷方式、不在系统里留任何东西。删掉目录就是卸载。
+
 1. 从 [Releases](https://github.com/L1daye/dsh-timewarp/releases) 下载 `Timewarp-Rescue` 目录。
 2. 双击 `Timewarp-Rescue.exe`。
 3. 它读取 `%USERPROFILE%\.dsh\timewarp`（也可用 `--store <路径>` 指定）。
 4. 选快照 → 恢复。救援场景不拍「恢复前」快照，救人要紧。
 
 界面和 DSH 里那一页是同一份代码，配色、字号都一样。
+
+## 从 npm 安装之后
+
+`dsh plugin --profile desktop add` 本质是往 `<profile>/package.json` 里写一条依赖。装完可以这样确认：
+
+```bash
+npm view dsh-timewarp version --registry https://registry.npmjs.org
+dsh plugin --profile desktop why dsh-timewarp
+```
+
+插件目录在 `<DSH_HOME>/profiles/desktop/node_modules/dsh-timewarp`，卸载时连同依赖一起清掉。
 
 ## 常见问题
 
