@@ -110,7 +110,7 @@ export async function startRescueServer(opts) {
       if (path === '/timewarp/restore' && req.method === 'POST') {
         const b = await readBody(req)
         if (!b.id) throw new Error('缺少快照 id')
-        // 救援场景不拍 pre-restore：这是救火，多让人等一轮全量扫描没有意义。
+        // 救援场景不拍 pre-restore：多等一轮全量扫描没有意义。
         const result = await engine.restore(String(b.id), {
           dryRun: !!b.dryRun,
           deleteExtras: typeof b.deleteExtras === 'boolean' ? b.deleteExtras : null,

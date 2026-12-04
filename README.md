@@ -138,7 +138,7 @@ dsh plugin --profile desktop add link:<仓库路径>
 1. 从 [Releases](https://github.com/L1daye/dsh-timewarp/releases) 下载 `Timewarp-Rescue` 目录。
 2. 双击 `Timewarp-Rescue.exe`。
 3. 它读取 `%USERPROFILE%\.dsh\timewarp`（也可用 `--store <路径>` 指定）。
-4. 选快照 → 恢复。救援场景不拍「恢复前」快照，救人要紧。
+4. 选快照 → 恢复。救援场景不拍「恢复前」快照。
 
 界面和 DSH 里那一页是同一份代码，配色、字号都一样。
 
