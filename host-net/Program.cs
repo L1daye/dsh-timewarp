@@ -4,6 +4,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -11,6 +13,8 @@ namespace TimewarpRescue
 {
     internal static class Program
     {
+        private static Mutex _singleInstance;
+
         // 历史兼容：早期单文件自解压需要提前固定解压目录；现在目录发布下这段不生效，
         // 保留是为了旧包升级时不至于因为残留的 DOTNET_BUNDLE_EXTRACT_BASE_DIR 起不来。
         private static void EnsureExtractDir()
@@ -41,6 +45,9 @@ namespace TimewarpRescue
         [STAThread]
         static void Main(string[] args)
         {
+            bool createdNew;
+            _singleInstance = new Mutex(true, "Local\\DSH-Timewarp-Rescue-7f3a", out createdNew);
+            if (!createdNew) { ActivateExisting(); return; }
             EnsureExtractDir();
             ApplicationConfiguration.Initialize();
 
@@ -86,7 +93,29 @@ namespace TimewarpRescue
 
             var form = new RescueForm(url, server);
             Application.Run(form);
+            GC.KeepAlive(_singleInstance);
         }
+
+        private static void ActivateExisting()
+        {
+            try
+            {
+                var hwnd = FindWindow(null, "DSH回档");
+                if (hwnd != IntPtr.Zero)
+                {
+                    ShowWindow(hwnd, 9);
+                    SetForegroundWindow(hwnd);
+                }
+            }
+            catch { }
+        }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         private static string ResolveServer(string baseDir)
         {
