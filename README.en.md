@@ -6,7 +6,7 @@ Full-snapshot, one-click rollback plugin for **DeepSeek Harness**. The product i
 
 It saves a complete state every hour. A crashed process, a broken file, an update that scrambled your config — pick a point in time and go back.
 
-> **v0.1.1 Beta**: usable, but the API and UI may still change. Please open an issue if something breaks.
+> **v0.1.2 Beta**: usable, but the API and UI may still change. Please open an issue if something breaks.
 
 npm: [`dsh-timewarp@beta`](https://www.npmjs.com/package/dsh-timewarp) · Install: `dsh plugin --profile desktop add dsh-timewarp@beta`
 
@@ -51,7 +51,7 @@ dsh plugin --profile desktop add dsh-timewarp@beta
 npm install dsh-timewarp@beta
 ```
 
-> This is **v0.1.1 Beta**, a prerelease, so the `@beta` tag is required (or pin `dsh-timewarp@0.1.1-beta`). Without a tag pnpm asks for `latest`, and `latest` still points at 0.1.0-beta.
+> This is **v0.1.2 Beta**, a prerelease, so the `@beta` tag is required (or pin `dsh-timewarp@0.1.2-beta`). Without a tag pnpm asks for `latest`, and `latest` still points at 0.1.0-beta.
 
 From a source checkout (development):
 

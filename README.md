@@ -6,7 +6,7 @@
 
 每小时自动存一份完整状态。进程崩了、文件改坏了、更新把配置弄乱了——选一个时间点，回到过去。
 
-> **v0.1.1 Beta**：功能可用，接口与界面仍可能调整。遇到问题请开 issue。
+> **v0.1.2 Beta**：功能可用，接口与界面仍可能调整。遇到问题请开 issue。
 
 npm：[`dsh-timewarp@beta`](https://www.npmjs.com/package/dsh-timewarp) · 安装：`dsh plugin --profile desktop add dsh-timewarp@beta`
 
@@ -51,7 +51,7 @@ dsh plugin --profile desktop add dsh-timewarp@beta
 npm install dsh-timewarp@beta
 ```
 
-> 当前是 **v0.1.1 Beta**，属于预发布版本，必须带 `@beta` 标签（或写死 `dsh-timewarp@0.1.1-beta`）。不带标签时 pnpm 会去要 `latest`，而 `latest` 还停在 0.1.0-beta。
+> 当前是 **v0.1.2 Beta**，属于预发布版本，必须带 `@beta` 标签（或写死 `dsh-timewarp@0.1.2-beta`）。不带标签时 pnpm 会去要 `latest`，而 `latest` 还停在 0.1.0-beta。
 
 从源码链接（开发用）：
 
