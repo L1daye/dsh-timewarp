@@ -10,7 +10,7 @@
 
 npm：[`dsh-timewarp@beta`](https://www.npmjs.com/package/dsh-timewarp) · 安装：`dsh plugin --profile desktop add dsh-timewarp@beta`
 
-![概览](docs/overview.png)
+![概览](docs/overview.zh.png)
 
 ## 为什么不是普通备份
 
@@ -71,11 +71,11 @@ dsh plugin --profile desktop add link:<仓库路径>
 
 ## 界面
 
-![快照页：全部快照、分类筛选、钉住与删除](docs/snapshots.png)
+![快照页：全部快照、分类筛选、钉住与删除](docs/snapshots.zh.png)
 
 *快照页：每份快照的文件数、体积、耗时都直接列出来，可按自动 / 退出 / 手动筛选，钉住的那份不会被自动清理。*
 
-![回溯页：选快照 → 预检 → 执行](docs/restore.png)
+![回溯页：选快照 → 预检 → 执行](docs/restore.zh.png)
 
 *回溯页：三步走完。先选时间点，预检只读，确认后才写回文件。*
 
