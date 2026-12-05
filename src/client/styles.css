@@ -80,7 +80,23 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
 .tw-rail { padding: 8px 8px 16px; display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box; width: 104px; flex: 0 0 104px; }
 .tw-rail-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
 .tw-rail-nav::-webkit-scrollbar { width: 0; height: 0; }
-.tw-rail-palette { flex: 0 0 auto; display: flex; justify-content: center; padding: 10px 0 12px; margin-bottom: 18px; }
+.tw-rail-palette { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 12px; margin-bottom: 18px; }
+/* 语言切换：和色板同一套竖向胶囊语言，两个 M3E 按钮上下排列 */
+.tw-lang-switch {
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+  width: 34px; box-sizing: border-box; padding: 5px;
+  border: 1px solid color-mix(in oklab, var(--md-sys-color-outline-variant) 80%, transparent);
+  border-radius: 999px;
+}
+.tw-lang-switch m3e-button {
+  display: block; width: 100%;
+  --m3e-button-extra-small-container-height: 26px;
+  --m3e-button-extra-small-leading-space: 0px;
+  --m3e-button-extra-small-trailing-space: 0px;
+  --m3e-button-extra-small-label-text-font-size: 11px;
+  --m3e-button-extra-small-label-text-line-height: 1.1;
+  --m3e-button-extra-small-shape-round: 999px;
+}
 /* 侧栏配色改成竖向排列：竖排的胶囊条，色块自上而下 */
 .tw-rail-palette .tw-swatches {
   flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: center;

@@ -23,6 +23,9 @@ readme = readme.replace(
 readme = readme.replaceAll('](docs/overview.png)', '](https://raw.githubusercontent.com/L1daye/dsh-timewarp/main/docs/overview.png)')
 readme = readme.replaceAll('](docs/snapshots.png)', '](https://raw.githubusercontent.com/L1daye/dsh-timewarp/main/docs/snapshots.png)')
 readme = readme.replaceAll('](docs/restore.png)', '](https://raw.githubusercontent.com/L1daye/dsh-timewarp/main/docs/restore.png)')
+readme = readme.replaceAll('](docs/overview.en.png)', '](https://raw.githubusercontent.com/L1daye/dsh-timewarp/main/docs/overview.en.png)')
+readme = readme.replaceAll('](docs/snapshots.en.png)', '](https://raw.githubusercontent.com/L1daye/dsh-timewarp/main/docs/snapshots.en.png)')
+readme = readme.replaceAll('](docs/restore.en.png)', '](https://raw.githubusercontent.com/L1daye/dsh-timewarp/main/docs/restore.en.png)')
 await writeFile(join(out, 'README.md'), readme, 'utf8')
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'

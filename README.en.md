@@ -6,11 +6,11 @@ Full-snapshot, one-click rollback plugin for **DeepSeek Harness**. The product i
 
 It saves a complete state every hour. A crashed process, a broken file, an update that scrambled your config — pick a point in time and go back.
 
-> **v0.1.4 Beta**: usable, but the API and UI may still change. Please open an issue if something breaks.
+> **v0.1.5 Beta**: usable, but the API and UI may still change. Please open an issue if something breaks.
 
 npm: [`dsh-timewarp@beta`](https://www.npmjs.com/package/dsh-timewarp) · Install: `dsh plugin --profile desktop add dsh-timewarp@beta`
 
-![Overview](docs/overview.png)
+![Overview](docs/overview.en.png)
 
 ## Why not an ordinary backup
 
@@ -32,7 +32,7 @@ An ordinary backup copies everything again each time, so hourly snapshots fill t
 | **Manual snapshots kept forever** | Anything you create by hand is never garbage-collected |
 | **Crash detection** | On the next start it tells you the previous session did not exit cleanly and offers a restore |
 | **Exit fallback** | If the last snapshot is more than 15 minutes old when you close the window, a detached process takes one more |
-| **6 colour themes + font size** | Follows the theme; your choice is remembered |
+| **6 colour themes + font size + language** | Follows the theme; your choice is remembered |
 | **Standalone rescue app** | Restore even when DSH itself will not start (see below) |
 
 ## Installation
@@ -51,7 +51,7 @@ dsh plugin --profile desktop add dsh-timewarp@beta
 npm install dsh-timewarp@beta
 ```
 
-> This is **v0.1.4 Beta**, a prerelease, so the `@beta` tag is required (or pin `dsh-timewarp@0.1.4-beta`). Without a tag pnpm asks for `latest`, and `latest` still points at 0.1.0-beta.
+> This is **v0.1.5 Beta**, a prerelease, so the `@beta` tag is required (or pin `dsh-timewarp@0.1.5-beta`). Without a tag pnpm asks for `latest`, and `latest` still points at 0.1.3-beta.
 
 From a source checkout (development):
 
@@ -71,11 +71,11 @@ Restart DSH after installing.
 
 ## Interface
 
-![Snapshots page: all snapshots, type filters, pin and delete](docs/snapshots.png)
+![Snapshots page: all snapshots, type filters, pin and delete](docs/snapshots.en.png)
 
 *Snapshots page: file count, size and duration for each snapshot, with automatic / exit / manual filters. A pinned snapshot is never cleaned up automatically.*
 
-![Restore page: pick a snapshot → dry run → execute](docs/restore.png)
+![Restore page: pick a snapshot → dry run → execute](docs/restore.en.png)
 
 *Restore page: three steps. Pick a point in time, run the read-only precheck, then confirm to write files back.*
 
@@ -85,9 +85,9 @@ Restart DSH after installing.
 | **Snapshots** | All snapshots, filter by type, pin, delete, inspect per-directory detail |
 | **Restore** | Pick a snapshot → dry run → execute, with progress |
 | **Calendar** | Browse history by day; days with manual snapshots are marked |
-| **Settings** | Interval, retention, quota, colour theme, font size, workspaces, storage location |
+| **Settings** | Interval, retention, quota, colour theme, font size, language, workspaces, storage location |
 
-**Colour themes** switch from the swatches in the bottom-left rail; **font size** is a slider on the Settings page. Both are remembered across restarts.
+**Colour themes and language** switch from the bottom-left rail; **font size** is on the Settings page. All are remembered across restarts.
 
 ## Standalone rescue app (when DSH will not start)
 
@@ -108,7 +108,7 @@ If DSH cannot start, use this: a native Windows window with its own runtime, so 
 3. It reads `%USERPROFILE%\.dsh\timewarp` (or pass `--store <path>`).
 4. Pick a snapshot → Restore. The rescue path does not take a pre-restore snapshot.
 
-It is the same UI code as the panel inside DSH, with the same themes and font size.
+It is the same UI code as the panel inside DSH, with the same themes, font size and language switch.
 
 ## How restore works
 

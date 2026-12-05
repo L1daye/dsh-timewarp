@@ -51,12 +51,15 @@ export async function startRescueServer(opts) {
   const engine = new TimewarpEngine({ home, storeDir: store, log })
   await engine.init()
 
-  // 首帧配色：把 settings.json 里的 palette 直接注入 HTML。
-  // 不然 React 首帧只能画默认朱红暗，等 /timewarp/state 回来才翻色 —— 看起来就是「先默认色再跳变」。
+  // 首帧配色和语言：把 settings.json 里的 palette / locale 直接注入 HTML。
+  // 不然 React 首帧只能画默认色/中文，等 /timewarp/state 回来才翻 —— 看起来就是「先默认再跳变」。
   const pageHtml = (() => {
     const p = Number(engine.settings && engine.settings.palette)
-    if (!Number.isInteger(p) || p < 0) return opts.page
-    return String(opts.page).replace('</head>', '<script>window.__TW_PALETTE__=' + p + '</script></head>')
+    const locale = engine.settings && engine.settings.locale === 'en' ? 'en' : 'zh'
+    const boot = []
+    if (Number.isInteger(p) && p >= 0) boot.push('window.__TW_PALETTE__=' + p)
+    boot.push('window.__TW_LOCALE__=' + JSON.stringify(locale))
+    return String(opts.page).replace('</head>', '<script>' + boot.join(';') + '</script></head>')
   })()
 
   const restoreState = async () => {
