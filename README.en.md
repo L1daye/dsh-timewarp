@@ -127,11 +127,15 @@ By default the store lives in `<DSH_HOME>/timewarp` (usually `%USERPROFILE%\.dsh
 
 ```
 <DSH_HOME>/timewarp/
-  objects/<first 2 chars>/<sha256>   content objects (each piece of content stored once)
-  snapshots/<id>/snapshot.json       snapshot metadata
-  snapshots/<id>/<root>.jsonl.gz     one manifest per root
+  packs/<snapshot-id>.pack            new objects packed per snapshot
+  packs/<snapshot-id>.json            pack index (hash -> offset/length)
+  objects/<first 2 chars>/<sha256>    legacy object files (still readable)
+  snapshots/<id>/snapshot.json        snapshot metadata
+  snapshots/<id>/<root>.jsonl.gz      one manifest per root
   settings.json  state.json  logs/timewarp.log
 ```
+
+New snapshots write changed content into a pack file to cut per-file creation cost; the legacy object directory remains restorable.
 
 **How much space**: the object store grows with the amount of changed content, not with the number of snapshots. The overview shows current usage and quota.
 

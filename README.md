@@ -127,11 +127,15 @@ dsh plugin --profile desktop add link:<仓库路径>
 
 ```
 <DSH_HOME>/timewarp/
-  objects/<前2位>/<sha256>        内容对象（同一份内容只存一次）
+  packs/<快照id>.pack             新对象打包文件（一份快照一个）
+  packs/<快照id>.json             pack 索引（hash → offset/length）
+  objects/<前2位>/<sha256>        旧版对象文件（保留兼容读取）
   snapshots/<id>/snapshot.json    快照元数据
   snapshots/<id>/<root>.jsonl.gz  每个根一份清单
   settings.json  state.json  logs/timewarp.log
 ```
+
+新版快照把新增内容写进 pack 文件，减少小文件创建开销；旧的对象目录仍可正常恢复。
 
 **占多少空间**：对象库只随「内容变化量」增长，不随快照份数线性增长。概览页会显示当前占用和配额。
 
