@@ -1,5 +1,7 @@
 # DSH 回档 · dsh-timewarp
 
+**简体中文** · [English](README.en.md)
+
 给 **DeepSeek Harness** 用的「全量快照 + 一键回档」插件。
 
 每小时自动存一份完整状态。进程崩了、文件改坏了、更新把配置弄乱了——选一个时间点，回到过去。
