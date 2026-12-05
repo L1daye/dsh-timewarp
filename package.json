@@ -1,6 +1,6 @@
 {
   "name": "dsh-timewarp",
-  "version": "0.1.2-beta",
+  "version": "0.1.3-beta",
   "description": "DSH 回档：给 DeepSeek Harness 的全量快照与一键回档插件，内容寻址去重，附带独立救援程序",
   "type": "module",
   "license": "MIT",
