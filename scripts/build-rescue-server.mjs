@@ -1,7 +1,7 @@
 // 把救援服务打成「便携 node.exe + 明文脚本」。不用 SEA：SEA 产出的未签名 exe 在本机
 // 被当作不受信任进程，无权写存档目录（C:\Users\<user>\.dsh），救援端无法持久化。
 import { build } from 'esbuild'
-import { copyFile, mkdir, readFile, stat } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, stat, cp } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -25,6 +25,9 @@ await build({
     },
   }],
 })
+
+// 原生加速模块随服务一起分发；util.js 在 CJS 里用 nodeRequire 加载。
+await cp(join(root, 'lib', 'host', 'native'), join(outDir, 'native'), { recursive: true, force: true })
 
 // 当前 node.exe 拷成 server exe；外壳用 "server.exe sea-server.cjs --no-open" 拉起
 await copyFile(process.execPath, exe)
