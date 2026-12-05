@@ -2,6 +2,9 @@ import React from 'react'
 import CSS from './styles.css'
 import { call, getState, refresh, subscribe } from './store.js'
 
+// 构建时由 esbuild define 注入（package.json 的 version），源码预览时退回 dev。
+const APP_VERSION = typeof __TW_VERSION__ === 'string' ? __TW_VERSION__ : 'dev'
+
 // 样式只在第一次加载时注入一次：面板会被反复挂载，重复 <style> 会拖慢渲染。
 if (typeof document !== 'undefined' && !document.getElementById('tw-styles')) {
   const style = document.createElement('style')
@@ -229,7 +232,7 @@ function Overview(props) {
   const nextIn = last ? Math.max(0, new Date(last.createdAt).getTime() + s.intervalMinutes * 60000 - Date.now()) : 0
 
   return React.createElement('div', { className: 'tw-col', style: { gap: 16 } },
-    (d.crashSuspected && last) ? React.createElement('div', { className: 'tw-banner' },
+    (d.crashSuspected && last) ? React.createElement('div', { className: 'tw-banner tw-enter' },
       React.createElement(Icon, { name: 'warn' }),
       React.createElement('div', { className: 'tw-grow' },
         React.createElement('b', null, '上次没有正常退出'),
@@ -315,9 +318,11 @@ function Overview(props) {
       React.createElement('div', { className: 'tw-sec-line' }),
       React.createElement('m3e-button', { variant: 'text', onClick: function () { props.go('snapshots') } }, '全部'),
     ),
-    snaps.length ? React.createElement('m3e-list', null, snaps.slice(0, 4).map(function (sn) {
-      return React.createElement(SnapRow, { key: sn.id, snap: sn, compact: true, onPin: props.onPin, onDetail: props.onDetail })
-    })) : React.createElement('div', { className: 'tw-empty' },
+    snaps.length ? React.createElement('div', { className: 'tw-enter' },
+      React.createElement('m3e-list', null, snaps.slice(0, 4).map(function (sn) {
+        return React.createElement(SnapRow, { key: sn.id, snap: sn, compact: true, onPin: props.onPin, onDetail: props.onDetail })
+      }))
+    ) : React.createElement('div', { className: 'tw-empty tw-enter' },
       React.createElement('div', { className: 'tw-shape-deco' }, React.createElement('m3e-shape', { name: 'puffy-diamond' })),
       React.createElement('div', null, '还没有任何快照'),
       React.createElement('div', { className: 'tw-small' }, '第一次会读一遍全部文件，之后只读变化的部分。'),
@@ -1059,6 +1064,49 @@ export function Mark(props) {
 }
 
 
+function RunStrip(props) {
+  const active = !!props.active
+  const [mounted, setMounted] = React.useState(active)
+  const [visible, setVisible] = React.useState(false)
+  const last = React.useRef(props)
+  if (active) last.current = props
+
+  React.useEffect(function () {
+    if (active) {
+      setMounted(true)
+      const t = setTimeout(function () { setVisible(true) }, 20)
+      return function () { clearTimeout(t) }
+    }
+    if (!mounted) return undefined
+    setVisible(false)
+    const t = setTimeout(function () { setMounted(false) }, 560)
+    return function () { clearTimeout(t) }
+  }, [active])
+
+  if (!mounted) return null
+  const p = active ? props : last.current
+  const progress = p.progress || {}
+  const label = p.deleting
+    ? ('正在删除快照 ' + (p.deleting.id || '') + ' …')
+    : (p.pending && !(progress.running) ? '正在准备快照…'
+      : ((progress.phase || '处理中') + ' · 已处理 ' + (progress.done || 0).toLocaleString() + ' 个文件'))
+
+  return React.createElement('div', { className: 'tw-run-slot' + (visible ? ' is-visible' : '') },
+    React.createElement('div', { className: 'tw-run tw-run-live' },
+      React.createElement('div', { className: 'tw-run-head' },
+        React.createElement('m3e-loading-indicator', null),
+        React.createElement('span', { className: 'tw-small tw-grow' }, label),
+        p.running ? React.createElement('m3e-button', { variant: 'text', onClick: p.onCancel }, '取消') : null,
+      ),
+      React.createElement(XWavyProgress, {
+        active: true,
+        done: (p.progress && p.progress.done) || 0,
+        total: (p.progress && p.progress.total) || 0,
+      }),
+    ),
+  )
+}
+
 export default function App() {
   const [data, setData] = React.useState(getState())
   const [page, setPage] = React.useState('overview')
@@ -1086,7 +1134,13 @@ export default function App() {
   const [logLines, setLogLines] = React.useState([])
   const [relocatePath, setRelocatePath] = React.useState('')
   const [booting, setBooting] = React.useState(true)
+  // 首屏加载遮罩：数据回来后继续盖住内容约 480ms，让加载动画先退场，再让页面内容开始入场，避免加载文字压在内容上。
+  const [bootVisible, setBootVisible] = React.useState(function () { return !getState() })
+  // 换配色时先关掉所有过渡，让所有表面在同一帧换完；否则大块背景会在 460ms 里保持旧色，看起来像没切过来。
+  const [themeSwitching, setThemeSwitching] = React.useState(false)
   const [deleting, setDeleting] = React.useState(null)
+  // 点「立即快照」后请求会一直等到快照完成才返回；先用本地 pending 让进度条和 toast 同时出现。
+  const [snapPending, setSnapPending] = React.useState(false)
   const [relocating, setRelocating] = React.useState(null)
   const [fontSize, setFontSize] = React.useState(function () {
     try { const v = Number(localStorage.getItem('tw.fontSize')); return v >= 14 && v <= 22 ? v : 17 } catch (e) { return 17 }
@@ -1102,12 +1156,22 @@ export default function App() {
     if (!s) return
     paletteSynced.current = true
     const v = Number(s.palette)
-    if (Number.isInteger(v) && v >= 0 && v < PALETTES.length) setPalette(v)
+    if (Number.isInteger(v) && v >= 0 && v < PALETTES.length) {
+      setThemeSwitching(true)
+      setPalette(v)
+      setTimeout(function () { setThemeSwitching(false) }, 120)
+    }
   }, [data])
   React.useEffect(function () {
     const t = setTimeout(function () { setBooting(false) }, 450)
     return function () { clearTimeout(t) }
   }, [])
+  const hasData = !!data
+  React.useEffect(function () {
+    if (!hasData) return undefined
+    const t = setTimeout(function () { setBootVisible(false) }, 480)
+    return function () { clearTimeout(t) }
+  }, [hasData])
 
   React.useEffect(function () {
     void refresh().catch(function (e) { setToast({ msg: '读不到宿主状态：' + e.message, n: Date.now() }) })
@@ -1155,7 +1219,10 @@ export default function App() {
   }
 
   const snapNow = function (kind) {
-    return act(function () { return call('snapshot', { kind: kind || 'manual' }) }, '快照已开始')
+    setSnapPending(true)
+    const p = act(function () { return call('snapshot', { kind: kind || 'manual' }) }, '快照已开始')
+    p.finally(function () { setSnapPending(false) })
+    return p
   }
 
   const confirmFirst = function () {
@@ -1241,9 +1308,11 @@ export default function App() {
 
   // 换配色：即时生效 + 写 localStorage（首帧）+ 写宿主 settings.json（重启后仍然生效）
   const applyPalette = function (i) {
+    setThemeSwitching(true)
     setPalette(i)
     try { localStorage.setItem('tw.palette', String(i)) } catch (e) {}
     try { call('settings', { patch: { palette: i } }).catch(function () {}) } catch (e) {}
+    setTimeout(function () { setThemeSwitching(false) }, 120)
   }
 
   const pal = PALETTES[palette] || PALETTES[4]
@@ -1256,6 +1325,8 @@ export default function App() {
     } catch (e) {}
   }, [pal.scheme])
   const running = data && data.progress && data.progress.running
+  // 数据回来但加载遮罩还没退完时先不挂内容，避免加载动画浮在正在入场的页面上。
+  const contentReady = !!data && !bootVisible
 
   const navItems = NAV.map(function (n) {
     return React.createElement('m3e-nav-item', {
@@ -1287,7 +1358,10 @@ export default function App() {
       React.createElement('span', { className: 'tw-mark-plate' }, React.createElement(Mark, { size: 30 })),
     ),
     React.createElement('div', { className: 'tw-dh-text' },
-      React.createElement('b', null, 'DSH回档'),
+      React.createElement('div', { className: 'tw-dh-title-row' },
+        React.createElement('b', null, 'DSH回档'),
+        React.createElement('span', { className: 'tw-ver' }, 'v' + APP_VERSION),
+      ),
       React.createElement('span', null, data
         ? ('上次 ' + fmtAgo(data.state && data.state.lastSnapshotAt) + ' · ' + fmtBytes(data.usage.bytes) + ' / ' + data.settings.quotaGB + ' GB')
         : '连接宿主中…'),
@@ -1303,23 +1377,18 @@ export default function App() {
     ),
   )
 
-  const runStrip = (running || deleting) ? React.createElement('div', { className: 'tw-run' },
-    React.createElement('div', { className: 'tw-run-head' },
-      React.createElement('m3e-loading-indicator', null),
-      React.createElement('span', { className: 'tw-small tw-grow' },
-        deleting ? ('正在删除快照 ' + (deleting.id || '') + ' …')
-          : ((data.progress.phase || '处理中') + ' · 已处理 ' + (data.progress.done || 0).toLocaleString() + ' 个文件')),
-      running ? React.createElement('m3e-button', { variant: 'text', onClick: function () { return act(function () { return call('cancel') }, '已请求取消') } }, '取消') : null,
-    ),
-    React.createElement(XWavyProgress, { active: true, done: (data.progress && data.progress.done) || 0, total: (data.progress && data.progress.total) || 0 }),
-  ) : null
+  const runStrip = React.createElement(RunStrip, {
+    active: !!(running || deleting || snapPending),
+    deleting: deleting,
+    pending: snapPending,
+    running: !!running,
+    progress: data && data.progress,
+    onCancel: function () { return act(function () { return call('cancel') }, '已请求取消') },
+  })
 
   let body = null
   if (!data) {
-    body = React.createElement('div', { className: 'tw-empty is-loading' },
-      React.createElement('m3e-loading-indicator', null),
-      React.createElement('div', null, '正在读取宿主状态…'),
-    )
+    body = null
   } else if (page === 'overview') {
     body = React.createElement(Overview, { data: data, go: setPage, onPin: doPin, onRestoreLast: function () { setPage('restore') }, onSnapshot: confirmFirst, onSettings: onSettings })
   } else if (page === 'snapshots') {
@@ -1379,7 +1448,7 @@ export default function App() {
   return React.createElement('m3e-theme', {
     color: pal.color, variant: pal.variant, contrast: 'standard', scheme: pal.scheme, motion: 'expressive',
   },
-    React.createElement('div', { className: 'tw-root' + (booting ? ' is-booting' : ''), 'data-scheme': pal.scheme, style: { '--tw-font-size': fontSize + 'px' } },
+    React.createElement('div', { className: 'tw-root' + (booting ? ' is-booting' : '') + (themeSwitching ? ' is-theme-switching' : ''), 'data-scheme': pal.scheme, style: { '--tw-font-size': fontSize + 'px' } },
       header,
       React.createElement('div', { className: 'tw-body' },
         narrow ? null : React.createElement('div', { className: 'tw-rail' },
@@ -1400,7 +1469,13 @@ export default function App() {
         ),
         React.createElement('div', { className: 'tw-main' },
           React.createElement('div', { className: 'tw-main-inner' }, runStrip,
-            React.createElement('div', { className: 'tw-page', key: page }, body)),
+            React.createElement('div', { className: 'tw-page', key: page + (contentReady ? ':ready' : ':loading') }, contentReady ? body : null)),
+          bootVisible ? React.createElement('div', { className: 'tw-boot-overlay' + (data ? ' is-leaving' : '') },
+            React.createElement('div', { className: 'tw-boot-content' },
+              React.createElement('m3e-loading-indicator', null),
+              React.createElement('div', null, '正在读取宿主状态…'),
+            ),
+          ) : null,
         ),
       ),
       React.createElement('div', { className: 'tw-fade' }),

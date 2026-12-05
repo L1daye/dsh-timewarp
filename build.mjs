@@ -1,7 +1,9 @@
 // 构建：把 React 之外的依赖全部打进 client.js，再套一层 __ModuleLoader__。
 import { build } from 'esbuild'
-import { writeFile, mkdir } from 'node:fs/promises'
+import { writeFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+
+const pkg = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8'))
 
 const out = await build({
   entryPoints: ['src/client/index.jsx'],
@@ -17,7 +19,7 @@ const out = await build({
   loader: { '.css': 'text' },
   minify: true,
   legalComments: 'none',
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: { 'process.env.NODE_ENV': '"production"', __TW_VERSION__: JSON.stringify(pkg.version) },
   logLevel: 'info',
 })
 

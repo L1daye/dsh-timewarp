@@ -7,6 +7,7 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
   height: 100%;
   width: 100%;
   min-height: 0;
+  background: var(--md-sys-color-surface, var(--tw-boot-bg));
   --tw-gap: 14px;
 
   --tw-mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Noto Sans Mono CJK SC", monospace;
@@ -87,9 +88,9 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
   padding: 7px 5px; border-radius: 999px;
 }
 /* 竖排时色块收小一点，给上方导航留足空间 */
-.tw-rail-palette .tw-swatch { width: 22px; height: 22px; padding: 3px; }
+.tw-rail-palette .tw-swatch { width: 22px; height: 22px; padding: 2px; }
 .tw-rail-palette .tw-swatch-fill { width: 16px; height: 16px; }
-.tw-main { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 8px 20px 120px 20px; transition: padding var(--tw-spring-slow); }
+.tw-main { position: relative; flex: 1 1 auto; min-width: 0; overflow: auto; padding: 8px 20px 120px 20px; transition: padding var(--tw-spring-slow); }
 .tw-main-inner { width: 100%; max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--tw-gap); flex: 1 1 auto; min-height: 0;
   transition: padding var(--tw-spring-slow), gap var(--tw-spring-slow); }
 @media (prefers-reduced-motion: reduce) { .tw-main-inner { transition: none; } }
@@ -230,7 +231,17 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
 }
 .tw-mark-plate svg { display: block; }
 .tw-dh-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.tw-dh-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tw-dh-text b { font-size: var(--tw-font-size, 17px); font-weight: 600; letter-spacing: 0.02em; }
+.tw-dh-text .tw-ver {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.5;
+  padding: 0 7px; border-radius: 999px;
+  color: var(--md-sys-color-primary);
+  background: color-mix(in oklab, var(--md-sys-color-primary) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--md-sys-color-primary) 30%, transparent);
+  white-space: nowrap;
+}
 .tw-dh-text span { font-size: var(--tw-font-size, 17px); font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
 .tw-dh-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; padding-right: 2px; }
 
@@ -238,7 +249,24 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
 
 .tw-run { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container); }
 /* 处理条出现时按 M3E spring 入场，不要「啪」一下冒出来 */
-.tw-run:not(.tw-run-inline) { animation: tw-rise var(--tw-spring-slow) both; }
+.tw-run:not(.tw-run-inline):not(.tw-run-live) { animation: tw-rise var(--tw-spring-slow) both; }
+/* 快照 / 删除进度条：从高度 0 + 轻微上移展开，退场时反向收起，避免直接消失 */
+.tw-run-slot {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition: grid-template-rows 520ms var(--tw-enter-ease), opacity 360ms ease;
+}
+.tw-run-slot.is-visible { grid-template-rows: 1fr; opacity: 1; }
+.tw-run-slot > .tw-run-live {
+  min-height: 0;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.99);
+  transition: transform 700ms var(--tw-enter-ease);
+}
+.tw-run-slot.is-visible > .tw-run-live { transform: none; }
 .tw-run-head { display: flex; align-items: center; gap: 10px; }
 .tw-run m3e-linear-progress-indicator { width: 100%; }
 
@@ -310,12 +338,12 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
   .tw-swatches { display: none; }
 }
 .tw-swatch {
-  width: 24px; height: 24px; padding: 3px;
+  width: 24px; height: 24px; padding: 2px; box-sizing: border-box;
   border: 1px solid transparent; border-radius: 999px;
   background: transparent; cursor: pointer;
 }
 .tw-swatch:hover { border-color: color-mix(in oklab, var(--md-sys-color-outline) 70%, transparent); }
-.tw-swatch m3e-theme { display: inline-block; line-height: 0; background: transparent; }
+.tw-swatch m3e-theme { display: block; width: 100%; height: 100%; line-height: 0; background: transparent; }
 .tw-swatch-fill {
   display: block; width: 18px; height: 18px;
   border-radius: 999px;
@@ -341,6 +369,12 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
    看起来就是「整页先白一下再变正常」。这 450ms 内全部关掉。 */
 .tw-root.is-booting,
 .tw-root.is-booting * {
+  /* 只关颜色过渡，不要连入场动画一起清零——否则数据在 450ms 内回来时，
+     概览分区会用 0s 动画瞬间完成，看起来就是“突然出现”。 */
+  transition: none !important;
+}
+.tw-root.is-theme-switching,
+.tw-root.is-theme-switching * {
   transition: none !important;
   animation-duration: 0s !important;
   animation-delay: 0s !important;
@@ -350,7 +384,11 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
 
 /* ---------------- 动效：板块入场 + 页面切换 ---------------- */
 /* spring slow ≈ 750ms，expressive 曲线。各小板块挂 .tw-enter 依次淡入上浮。 */
-:root { --tw-spring-slow: 750ms cubic-bezier(0.27, 1.06, 0.18, 1); }
+:root {
+  --tw-spring-slow: 750ms cubic-bezier(0.27, 1.06, 0.18, 1);
+  --tw-enter-duration: 900ms;
+  --tw-enter-ease: cubic-bezier(0.22, 0.85, 0.24, 1);
+}
 
 @keyframes tw-rise {
   from { opacity: 0; transform: translateY(14px) scale(0.985); }
@@ -361,26 +399,47 @@ m3e-theme { display: block; height: 100%; background: var(--md-sys-color-surface
   to   { opacity: 1; transform: none; }
 }
 
-.tw-enter { animation: tw-rise var(--tw-spring-slow) both; }
-/* 依次错开，避免整页同时弹 */
-.tw-main-inner > .tw-enter:nth-child(1) { animation-delay: 0ms; }
-.tw-main-inner > .tw-enter:nth-child(2) { animation-delay: 55ms; }
-.tw-main-inner > .tw-enter:nth-child(3) { animation-delay: 110ms; }
-.tw-main-inner > .tw-enter:nth-child(4) { animation-delay: 165ms; }
-.tw-main-inner > .tw-enter:nth-child(5) { animation-delay: 220ms; }
-.tw-main-inner > .tw-enter:nth-child(6) { animation-delay: 275ms; }
+.tw-enter { animation: tw-rise var(--tw-enter-duration) var(--tw-enter-ease) both; }
+/* 依次错开，避免整页同时弹；首块也稍晚一点，让加载遮罩先开始退场 */
+.tw-main-inner > .tw-enter:nth-child(1),
+.tw-page > .tw-enter:nth-child(1),
+.tw-page > .tw-col > .tw-enter:nth-child(1) { animation-delay: 80ms; }
+.tw-main-inner > .tw-enter:nth-child(2),
+.tw-page > .tw-enter:nth-child(2),
+.tw-page > .tw-col > .tw-enter:nth-child(2) { animation-delay: 160ms; }
+.tw-main-inner > .tw-enter:nth-child(3),
+.tw-page > .tw-enter:nth-child(3),
+.tw-page > .tw-col > .tw-enter:nth-child(3) { animation-delay: 240ms; }
+.tw-main-inner > .tw-enter:nth-child(4),
+.tw-page > .tw-enter:nth-child(4),
+.tw-page > .tw-col > .tw-enter:nth-child(4) { animation-delay: 320ms; }
+.tw-main-inner > .tw-enter:nth-child(5),
+.tw-page > .tw-enter:nth-child(5),
+.tw-page > .tw-col > .tw-enter:nth-child(5) { animation-delay: 400ms; }
+.tw-main-inner > .tw-enter:nth-child(6),
+.tw-page > .tw-enter:nth-child(6),
+.tw-page > .tw-col > .tw-enter:nth-child(6) { animation-delay: 480ms; }
+.tw-page > .tw-col > .tw-enter:nth-child(7) { animation-delay: 560ms; }
 
 /* 页面切换：整个 body 包一层按 page 重新挂，触发一次入场 */
-.tw-page { animation: tw-page-in var(--tw-spring-slow) backwards; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-/* is-booting 期间（首帧 token 未落地）不播入场，避免叠在加载态上闪烁 */
-.tw-root.is-booting .tw-page { animation: none; }
-.tw-root.is-booting .tw-enter { animation: none; }
-
+.tw-page { animation: tw-page-in var(--tw-enter-duration) var(--tw-enter-ease) backwards; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 /* 尊重系统的减少动效偏好 */
 @media (prefers-reduced-motion: reduce) {
   .tw-enter, .tw-page { animation: none; }
 }
 
+
+/* ---------------- 首屏加载遮罩：数据回来后再淡出，避免加载页硬切到概览 ---------------- */
+.tw-boot-overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+  pointer-events: none;
+}
+.tw-boot-overlay.is-leaving { animation: tw-boot-out 420ms ease forwards; pointer-events: none; }
+.tw-boot-content { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.tw-boot-content m3e-loading-indicator { --m3e-loading-indicator-size: 128px; width: 128px; height: 128px; }
+@keyframes tw-boot-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------------- 加载态：大号居中 + 完成后衔接入场 ---------------- */
 /* 加载空态：铺满可用高度，图标放大到 96px 并居中 */

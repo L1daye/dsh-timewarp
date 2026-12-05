@@ -13,7 +13,11 @@ namespace TimewarpRescue
     internal sealed class RescueForm : Form
     {
         private static readonly Color PanelBg = ColorTranslator.FromHtml("#1f1a20");
+        private static readonly Color LightBg = ColorTranslator.FromHtml("#f7efec");
+        private static readonly Color PanelBorderDark = ColorTranslator.FromHtml("#3a2f2c");
+        private static readonly Color PanelBorderLight = ColorTranslator.FromHtml("#e6ddd9");
         private readonly WebView2 _web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = PanelBg };
+        private readonly Panel _host;
         private readonly string _url;
         private Process _server;
         private bool _dark = true;
@@ -43,8 +47,9 @@ namespace TimewarpRescue
             ShowInTaskbar = true;
 
             var host = new Panel { Dock = DockStyle.Fill, Padding = new Padding(1) };
-            host.BackColor = ColorTranslator.FromHtml("#3a2f2c");
+            host.BackColor = PanelBorderDark;
             host.Controls.Add(_web);
+            _host = host;
             Controls.Add(host);
 
             Load += async (s, e) =>
@@ -124,7 +129,12 @@ namespace TimewarpRescue
                 if (msg != null && msg.Contains("\"scheme\""))
                 {
                     _dark = !msg.Contains("\"light\"");
-                    BackColor = _dark ? ColorTranslator.FromHtml("#1f1a20") : ColorTranslator.FromHtml("#f7efec");
+                    var bg = _dark ? PanelBg : LightBg;
+                    BackColor = bg;
+                    // WebView2 的默认底色也必须跟着换：页面有透明区域时，这一层就是用户看到的「没切过来」的暗块。
+                    _web.DefaultBackgroundColor = bg;
+                    if (_host != null) _host.BackColor = _dark ? PanelBorderDark : PanelBorderLight;
+                    Invalidate(true);
                 }
                 // 面板右上角的窗口按钮：{"type":"window","action":"minimize|maximize|close|drag"}
                 if (msg != null && msg.Contains("\"window\""))
